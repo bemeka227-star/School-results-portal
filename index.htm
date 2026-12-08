@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Black Line School - Results App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background:#f2f4f8}
+.top{background:#0d1b2a;color:#fff;padding:20px;text-align:center}
+.top h1{font-size:22px}.top span{color:#ffb703}
+.card{background:#fff;margin:20px;padding:20px;border-radius:14px;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+input{width:100%;padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:9px}
+button{width:100%;padding:14px;background:#ffb703;border:none;border-radius:9px;font-weight:700;font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+th{background:#0d1b2a;color:#fff}
+.badge{display:inline-block;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.pass{background:#d4edda;color:#155724}
+.hidden{display:none}
+.profile{display:flex;gap:15px;align-items:center}
+.avatar{width:60px;height:60px;background:#ffb703;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px}
+</style>
+</head>
+<body>
+
+<div class="top"><h1>Eko Immaculate Int'l <span>College</span></h1><p>Student Results Portal</p></div>
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h3>Login to See Result</h3>
+  <input id="sid" placeholder="Student ID e.g BL001">
+  <input id="pass" type="password" placeholder="Password e.g 1234">
+  <button onclick="login()">View My Result</button>
+  <p style="margin-top:10px;font-size:13px;color:#666">Demo: BL001 / 1234 &nbsp; | &nbsp; BL002 / 1234</p>
+</div>
+
+<!-- RESULT -->
+<div class="card hidden" id="resultBox">
+  <div class="profile">
+    <div class="avatar">👩‍🎓</div>
+    <div>
+      <h3 id="sName">Ada Okonkwo</h3>
+      <p id="sInfo" style="color:#666;font-size:14px">JSS 2 • ID: BL001</p>
+    </div>
+  </div>
+  <br>
+  <p>Term: <b>1st Term 2026</b> &nbsp; | &nbsp; Position: <b id="sPos">3rd of 32</b></p>
+  <p>Average: <b id="sAvg">82%</b> <span class="badge pass" id="sStatus">PASSED</span></p>
+
+  <table>
+    <tr><th>Subject</th><th>Score</th><th>Grade</th></tr>
+    <tbody id="sTable"></tbody>
+  </table>
+  <br>
+  <button onclick="logout()" style="background:#0d1b2a;color:#fff">Logout</button>
+</div>
+
+<script>
+const students = {
+  "BL001": {name:"Ada Okonkwo", cls:"JSS 2", pos:"3rd of 32", avg:"82%", results:[["English",88,"A"],["Maths",92,"A"],["Science",79,"B"],["ICT",85,"A"],["Social Studies",76,"B"]]},
+  "BL002": {name:"Tunde Bakare", cls:"JSS 2", pos:"5th of 32", avg:"74%", results:[["English",70,"B"],["Maths",78,"B"],["Science",72,"B"],["ICT",80,"A"],["Social Studies",69,"C"]]}
+};
+function login(){
+  let id = document.getElementById('sid').value.toUpperCase();
+  let pw = document.getElementById('pass').value;
+  if(students[id] && pw==="1234"){
+    let s = students[id];
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('resultBox').classList.remove('hidden');
+    document.getElementById('sName').innerText = s.name;
+    document.getElementById('sInfo').innerText = s.cls + " • ID: " + id;
+    document.getElementById('sPos').innerText = s.pos;
+    document.getElementById('sAvg').innerText = s.avg;
+    document.getElementById('sTable').innerHTML = s.results.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+  } else { alert("Wrong ID or Password. Try BL001 / 1234"); }
+}
+function logout(){ document.getElementById('resultBox').classList.add('hidden'); document.getElementById('loginBox').classList.remove('hidden'); }
+</script>
+</body>
+</html>
+
+

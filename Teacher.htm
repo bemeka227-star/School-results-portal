@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eko Immaculate - Teacher Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background:#f2f4f8}
+.top{background:#0d1b2a;color:#fff;padding:20px;text-align:center}
+.top span{color:#ffb703}
+.card{background:#fff;margin:20px;padding:20px;border-radius:14px;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:9px}
+label{font-size:13px;font-weight:700;color:#555}
+button{width:100%;padding:14px;background:#ffb703;border:none;border-radius:9px;font-weight:700;font-size:16px;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:9px;text-align:left;border-bottom:1px solid #eee;font-size:13px}
+th{background:#0d1b2a;color:#fff}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.delete{background:#ff4d4d;color:#fff;padding:6px 10px;border:none;border-radius:6px}
+</style>
+</head>
+<body>
+
+<div class="top"><h1>Eko Immaculate <span>Int'l College</span></h1><p>Teacher Portal - Upload Results</p></div>
+
+<div class="card">
+  <h3>Add New Student Result</h3>
+  <input id="sName" placeholder="Student Full Name e.g Chiamaka Eze">
+  <div class="row">
+    <div><input id="sID" placeholder="Student ID e.g EKO001"></div>
+    <div><input id="sClass" placeholder="Class e.g JSS 2"></div>
+  </div>
+  <label>Scores (0 - 100)</label>
+  <div class="row">
+    <div><input id="eng" type="number" placeholder="English"></div>
+    <div><input id="maths" type="number" placeholder="Maths"></div>
+  </div>
+  <div class="row">
+    <div><input id="sci" type="number" placeholder="Science"></div>
+    <div><input id="ict" type="number" placeholder="ICT"></div>
+  </div>
+  <button onclick="saveStudent()">Save Result ✅</button>
+</div>
+
+<div class="card">
+  <h3>Saved Students (<span id="count">0</span>)</h3>
+  <table>
+    <tr><th>Name</th><th>ID</th><th>Class</th><th>Avg</th><th></th></tr>
+    <tbody id="list"></tbody>
+  </table>
+  <p style="font-size:12px;color:#888;margin-top:10px">Note: This saves on this laptop for now. Next step we will save it to Backend/Database so any phone can see it.</p>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem('eko_students') || '[]');
+function render(){
+  document.getElementById('count').innerText = students.length;
+  document.getElementById('list').innerHTML = students.map((s,i)=>`
+    <tr><td>${s.name}</td><td>${s.id}</td><td>${s.cls}</td><td>${s.avg}%</td>
+    <td><button class="delete" onclick="del(${i})">Delete</button></td></tr>`).join('');
+}
+function saveStudent(){
+  let name=document.getElementById('sName').value;
+  let id=document.getElementById('sID').value.toUpperCase();
+  let cls=document.getElementById('sClass').value;
+  let eng=+document.getElementById('eng').value||0;
+  let maths=+document.getElementById('maths').value||0;
+  let sci=+document.getElementById('sci').value||0;
+  let ict=+document.getElementById('ict').value||0;
+  if(!name||!id){alert("Put Name and ID");return;}
+  let avg=Math.round((eng+maths+sci+ict)/4);
+  students.push({name,id,cls,avg,results:[["English",eng],["Maths",maths],["Science",sci],["ICT",ict]]});
+  localStorage.setItem('eko_students',JSON.stringify(students));
+  render();
+  alert("Saved! Student "+name+" can now login with ID "+id);
+  document.querySelectorAll('input').forEach(i=>i.value='');
+}
+function del(i){ students.splice(i,1); localStorage.setItem('eko_students',JSON.stringify(students)); render(); }
+render();
+</script>
+</body>
+</html>
