@@ -1,21 +1,26 @@
 const http = require('http');
 const fs = require('fs');
-let students = [];
-try { students = JSON.parse(fs.readFileSync('students.json')); } catch(e){}
+const path = require('path');
 
 const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin','*');
-  if(req.url === '/api/students' && req.method === 'GET'){
-    res.end(JSON.stringify(students)); return;
-  }
-  if(req.url === '/api/students' && req.method === 'POST'){
-    let body=''; req.on('data',c=>body+=c); req.on('end',()=>{
-      students.push(JSON.parse(body));
-      fs.writeFileSync('students.json', JSON.stringify(students));
-      res.end('saved');
-    }); return;
-  }
   let file = req.url === '/' ? 'index.htm' : req.url.slice(1);
-  try { res.end(fs.readFileSync(file)); } catch(e){ res.end('File not found'); }
+  // Remove ? query if any
+  file = file.split('?')[0];
+  const filePath = path.join(__dirname, file);
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, {'Content-Type': 'text/plain'});
+      res.end('Not Found');
+      return;
+    }
+    let type = 'text/html';
+    if (file.endsWith('.js')) type = 'text/javascript';
+    if (file.endsWith('.css')) type = 'text/css';
+    res.writeHead(200, {'Content-Type': type});
+    res.end(data);
+  });
 });
-server.listen(3000, ()=> console.log('Server running on http://localhost:3000'));
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => console.log('Server running on ' + PORT));
